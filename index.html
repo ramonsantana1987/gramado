@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roteiro Gramado 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f1923 0%, #1a2a3a 30%, #2d4a3e 60%, #1a3a2a 100%);
+            min-height: 100vh;
+            color: #e8e6e1;
+            overflow-x: hidden;
+        }
+
+        /* Snowfall animation */
+        .snowfall {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .snow {
+            position: absolute;
+            top: -10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        /* Header */
+        .header {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 60px 20px 40px;
+        }
+
+        .header-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e8d5b7, #f5e6cc, #d4a574);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            font-size: 1.1rem;
+            font-weight: 300;
+            color: #a8b8a0;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .header .dates {
+            margin-top: 16px;
+            font-size: 0.95rem;
+            color: #8a9a82;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        .divider {
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4a574, transparent);
+            margin: 24px auto;
+        }
+
+        /* Calendar Container */
+        .calendar-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+
+        /* Week days header */
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 0 4px;
+        }
+
+        .weekday-label {
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #d4a574;
+            padding: 8px 0;
+        }
+
+        /* Calendar grid */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .day-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 20px 16px;
+            min-height: 220px;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .day-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #d4a574, #e8d5b7);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .day-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(212, 165, 116, 0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .day-card:hover::before {
+            opacity: 1;
+        }
+
+        .day-card.empty {
+            background: transparent;
+            border: 1px dashed rgba(255, 255, 255, 0.04);
+            cursor: default;
+            min-height: 220px;
+        }
+
+        .day-card.empty:hover {
+            transform: none;
+            box-shadow: none;
+            background: transparent;
+            border-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .day-card.empty::before {
+            display: none;
+        }
+
+        .day-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #e8d5b7;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .day-name {
+            font-size: 0.7rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #8a9a82;
+            margin-bottom: 16px;
+        }
+
+        .day-content {
+            font-size: 0.85rem;
+            color: #b0b8a8;
+            line-height: 1.6;
+        }
+
+        .meal {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .meal:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .meal:first-child {
+            padding-top: 0;
+        }
+
+        .meal-icon {
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            width: 20px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .meal-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .meal-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #d4a574;
+            margin-bottom: 2px;
+        }
+
+        .meal-place {
+            font-size: 0.8rem;
+            color: #8a9a82;
+            font-style: italic;
+        }
+
+        .day-tag {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-top: 12px;
+        }
+
+        .tag-chegada {
+            background: rgba(106, 176, 130, 0.15);
+            color: #6ab082;
+            border: 1px solid rgba(106, 176, 130, 0.25);
+        }
+
+        .tag-passeio {
+            background: rgba(212, 165, 116, 0.12);
+            color: #d4a574;
+            border: 1px solid rgba(212, 165, 116, 0.2);
+        }
+
+        .tag-partida {
+            background: rgba(180, 130, 130, 0.15);
+            color: #c49090;
+            border: 1px solid rgba(180, 130, 130, 0.25);
+        }
+
+        /* Today/active marker */
+        .day-card.active {
+            background: rgba(212, 165, 116, 0.08);
+            border-color: rgba(212, 165, 116, 0.25);
+        }
+
+        .day-card.active::before {
+            opacity: 1;
+        }
+
+        /* Month label */
+        .month-label {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .month-label h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #c9bda8;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* Footer */
+        .footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .footer p {
+            font-size: 0.8rem;
+            color: #5a6a52;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Pine trees decoration */
+        .trees {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.04;
+        }
+
+        .tree {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-left: 30px solid transparent;
+            border-right: 30px solid transparent;
+            border-bottom: 80px solid #4a7a5a;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .calendar-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .weekdays {
+                display: none;
+            }
+
+            .day-card.empty {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .calendar-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .day-card {
+                min-height: 200px;
+            }
+        }
+
+        /* Entrance animation */
+        .day-card {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .day-card:nth-child(1) { animation-delay: 0.1s; }
+        .day-card:nth-child(2) { animation-delay: 0.15s; }
+        .day-card:nth-child(3) { animation-delay: 0.2s; }
+        .day-card:nth-child(4) { animation-delay: 0.25s; }
+        .day-card:nth-child(5) { animation-delay: 0.3s; }
+        .day-card:nth-child(6) { animation-delay: 0.35s; }
+        .day-card:nth-child(7) { animation-delay: 0.4s; }
+        .day-card:nth-child(8) { animation-delay: 0.45s; }
+        .day-card:nth-child(9) { animation-delay: 0.5s; }
+        .day-card:nth-child(10) { animation-delay: 0.55s; }
+        .day-card:nth-child(11) { animation-delay: 0.6s; }
+        .day-card:nth-child(12) { animation-delay: 0.65s; }
+        .day-card:nth-child(13) { animation-delay: 0.7s; }
+        .day-card:nth-child(14) { animation-delay: 0.75s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Snowfall effect -->
+    <div class="snowfall" id="snowfall"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <span class="header-icon">&#9968;</span>
+        <h1>Gramado</h1>
+        <p class="subtitle">Roteiro de Viagem</p>
+        <div class="divider"></div>
+        <p class="dates">15 de Mar&ccedil;o &mdash; 22 de Mar&ccedil;o, 2026</p>
+    </header>
+
+    <!-- Calendar -->
+    <section class="calendar-container">
+        <div class="month-label">
+            <h2>Mar&ccedil;o 2026</h2>
+        </div>
+
+        <div class="weekdays">
+            <div class="weekday-label">Dom</div>
+            <div class="weekday-label">Seg</div>
+            <div class="weekday-label">Ter</div>
+            <div class="weekday-label">Qua</div>
+            <div class="weekday-label">Qui</div>
+            <div class="weekday-label">Sex</div>
+            <div class="weekday-label">S&aacute;b</div>
+        </div>
+
+        <div class="calendar-grid">
+            <!-- 15/03 = Domingo -->
+            <div class="day-card active">
+                <div class="day-number">15</div>
+                <div class="day-name">Domingo</div>
+                <div class="day-content">
+                    <div class="meal">
+                        <span class="meal-icon">&#9749;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Caf&eacute; da manh&atilde;</div>
+                            <div class="meal-place">A definir</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127860;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Almo&ccedil;o</div>
+                            <div class="meal-place">A definir</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127769;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Jantar</div>
+                            <div class="meal-place">Cantina Pastaciuta</div>
+                        </div>
+                    </div>
+                </div>
+                <span class="day-tag tag-chegada">Chegada</span>
+            </div>
+
+            <!-- 16/03 = Segunda -->
+            <div class="day-card">
+                <div class="day-number">16</div>
+                <div class="day-name">Segunda</div>
+                <div class="day-content">
+                    <div class="meal">
+                        <span class="meal-icon">&#9749;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Caf&eacute; da manh&atilde;</div>
+                            <div class="meal-place">A definir</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127860;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Almo&ccedil;o</div>
+                            <div class="meal-place">A definir</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127769;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Jantar</div>
+                            <div class="meal-place">Recolte - Rod&iacute;zio de Massas</div>
+                        </div>
+                    </div>
+                </div>
+                <span class="day-tag tag-passeio">Passeio</span>
+            </div>
+
+            <!-- 17/03 = Terça -->
+            <div class="day-card">
+                <div class="day-number">17</div>
+                <div class="day-name">Ter&ccedil;a</div>
+                <div class="day-content">
+                    <div class="meal">
+                        <span class="meal-icon">&#9749;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Caf&eacute; da manh&atilde;</div>
+                            <div class="meal-place">Padaria S&atilde;o Pedro</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127860;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Almo&ccedil;o</div>
+                            <div class="meal-place">Rua Coberta</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127769;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Jantar</div>
+                            <div class="meal-place">Noite do Hamburger no Hotel</div>
+                        </div>
+                    </div>
+                </div>
+                <span class="day-tag tag-passeio">Passeio</span>
+            </div>
+
+            <!-- 18/03 = Quarta -->
+            <div class="day-card">
+                <div class="day-number">18</div>
+                <div class="day-name">Quarta</div>
+                <div class="day-content">
+                    <div class="meal">
+                        <span class="meal-icon">&#9749;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Caf&eacute; da manh&atilde;</div>
+                            <div class="meal-place">A definir</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127860;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Almo&ccedil;o</div>
+                            <div class="meal-place">Churrascaria Chama Ga&uacute;cha</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127769;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Jantar</div>
+                            <div class="meal-place">Lanche no centro</div>
+                        </div>
+                    </div>
+                </div>
+                <span class="day-tag tag-passeio">Passeio</span>
+            </div>
+
+            <!-- 19/03 = Quinta -->
+            <div class="day-card">
+                <div class="day-number">19</div>
+                <div class="day-name">Quinta</div>
+                <div class="day-content">
+                    <div class="meal">
+                        <span class="meal-icon">&#9749;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Caf&eacute; da manh&atilde;</div>
+                            <div class="meal-place">A definir</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127860;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Almo&ccedil;o</div>
+                            <div class="meal-place">No Centro</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127769;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Jantar</div>
+                            <div class="meal-place">Pizzaria Hector</div>
+                        </div>
+                    </div>
+                </div>
+                <span class="day-tag tag-passeio">Passeio</span>
+            </div>
+
+            <!-- 20/03 = Sexta -->
+            <div class="day-card">
+                <div class="day-number">20</div>
+                <div class="day-name">Sexta</div>
+                <div class="day-content">
+                    <div class="meal">
+                        <span class="meal-icon">&#9749;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Caf&eacute; da manh&atilde;</div>
+                            <div class="meal-place">A definir</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127860;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Almo&ccedil;o</div>
+                            <div class="meal-place">A definir</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127769;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Jantar</div>
+                            <div class="meal-place">Cadre Foundi</div>
+                        </div>
+                    </div>
+                </div>
+                <span class="day-tag tag-passeio">Passeio</span>
+            </div>
+
+            <!-- 21/03 = Sábado -->
+            <div class="day-card">
+                <div class="day-number">21</div>
+                <div class="day-name">S&aacute;bado</div>
+                <div class="day-content">
+                    <div class="meal">
+                        <span class="meal-icon">&#9749;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Caf&eacute; da manh&atilde;</div>
+                            <div class="meal-place">A definir</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127860;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Almo&ccedil;o</div>
+                            <div class="meal-place">A definir</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127769;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Jantar</div>
+                            <div class="meal-place">Botequim da Borges</div>
+                        </div>
+                    </div>
+                </div>
+                <span class="day-tag tag-passeio">Passeio</span>
+            </div>
+
+            <!-- 22/03 = Domingo -->
+            <div class="day-card">
+                <div class="day-number">22</div>
+                <div class="day-name">Domingo</div>
+                <div class="day-content">
+                    <div class="meal">
+                        <span class="meal-icon">&#9749;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Caf&eacute; da manh&atilde;</div>
+                            <div class="meal-place">No Hotel</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127860;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Almo&ccedil;o</div>
+                            <div class="meal-place">A definir</div>
+                        </div>
+                    </div>
+                    <div class="meal">
+                        <span class="meal-icon">&#127769;</span>
+                        <div class="meal-info">
+                            <div class="meal-label">Jantar</div>
+                            <div class="meal-place">A definir</div>
+                        </div>
+                    </div>
+                </div>
+                <span class="day-tag tag-partida">Partida</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Gramado &bull; Serra Ga&uacute;cha &bull; RS</p>
+    </footer>
+
+    <script>
+        // Create snowfall
+        function createSnow() {
+            const snowfall = document.getElementById('snowfall');
+            const count = 40;
+
+            for (let i = 0; i < count; i++) {
+                const snow = document.createElement('div');
+                snow.classList.add('snow');
+                const size = Math.random() * 4 + 2;
+                snow.style.width = size + 'px';
+                snow.style.height = size + 'px';
+                snow.style.left = Math.random() * 100 + '%';
+                snow.style.animationDuration = (Math.random() * 8 + 6) + 's';
+                snow.style.animationDelay = (Math.random() * 10) + 's';
+                snow.style.opacity = Math.random() * 0.5 + 0.2;
+                snowfall.appendChild(snow);
+            }
+        }
+
+        createSnow();
+    </script>
+</body>
+</html>
