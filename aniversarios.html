@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aniversarios e Contatos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f1923 0%, #1a2a3a 30%, #2d4a3e 60%, #1a3a2a 100%);
+            min-height: 100vh;
+            color: #e8e6e1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 50px 20px 30px;
+        }
+
+        .header-icon { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e8d5b7, #f5e6cc, #d4a574);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            font-size: 1rem;
+            font-weight: 300;
+            color: #a8b8a0;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .divider {
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4a574, transparent);
+            margin: 20px auto;
+        }
+
+        /* Alerta de aniversarios */
+        .birthday-alert {
+            max-width: 900px;
+            margin: 0 auto 24px;
+            padding: 0 20px;
+        }
+
+        .birthday-alert-box {
+            background: rgba(212, 165, 116, 0.1);
+            border: 1px solid rgba(212, 165, 116, 0.25);
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+
+        .birthday-alert-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #d4a574;
+            margin-bottom: 10px;
+        }
+
+        .birthday-alert-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            font-size: 0.9rem;
+            color: #c9bda8;
+        }
+
+        .birthday-alert-item .days-left {
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: rgba(106, 176, 130, 0.15);
+            color: #6ab082;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .birthday-alert-item .today-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: rgba(212, 165, 116, 0.2);
+            color: #d4a574;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            max-width: 900px;
+            margin: 0 auto 20px;
+            padding: 0 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #e8e6e1;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-box::placeholder { color: #6a7a62; }
+        .search-box:focus { border-color: rgba(212, 165, 116, 0.4); }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4a574, #c49060);
+            color: #1a2a3a;
+        }
+
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(212, 165, 116, 0.3); }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a8b8a0;
+        }
+
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .btn-danger {
+            background: rgba(180, 80, 80, 0.15);
+            border: 1px solid rgba(180, 80, 80, 0.3);
+            color: #c49090;
+        }
+
+        .btn-danger:hover { background: rgba(180, 80, 80, 0.25); }
+
+        .btn-sm { padding: 8px 14px; font-size: 0.78rem; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: linear-gradient(135deg, #1a2a3a, #1e3040);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 36px;
+            width: 100%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: #e8d5b7;
+            margin-bottom: 24px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #8a9a82;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #e8e6e1;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus { border-color: rgba(212, 165, 116, 0.4); }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-section-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #d4a574;
+            margin: 20px 0 12px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        /* Cards */
+        .contacts-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+
+        .contacts-count {
+            font-size: 0.8rem;
+            color: #6a7a62;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+
+        .contact-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .contact-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(212, 165, 116, 0.2);
+        }
+
+        .contact-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d4a574, #c49060);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1a2a3a;
+            flex-shrink: 0;
+        }
+
+        .contact-info { flex: 1; min-width: 0; }
+
+        .contact-name {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #e8d5b7;
+            margin-bottom: 4px;
+        }
+
+        .contact-birthday {
+            font-size: 0.82rem;
+            color: #8a9a82;
+            margin-bottom: 6px;
+        }
+
+        .contact-address {
+            font-size: 0.8rem;
+            color: #6a7a62;
+            line-height: 1.5;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .no-contacts {
+            text-align: center;
+            padding: 60px 20px;
+            color: #5a6a52;
+        }
+
+        .no-contacts-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
+
+        .no-contacts p { font-size: 0.95rem; margin-bottom: 8px; }
+
+        /* Import input hidden */
+        #importInput { display: none; }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .footer p {
+            font-size: 0.75rem;
+            color: #5a6a52;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 2rem; }
+            .form-row { grid-template-columns: 1fr; }
+            .modal { padding: 24px; }
+            .toolbar { flex-direction: column; }
+            .search-box { width: 100%; }
+            .contact-card { flex-direction: column; gap: 12px; }
+            .contact-actions { align-self: flex-end; }
+        }
+
+        /* Animations */
+        .contact-card {
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <span class="header-icon">&#127874;</span>
+        <h1>Aniversarios</h1>
+        <p class="subtitle">Contatos & Enderecos</p>
+        <div class="divider"></div>
+    </header>
+
+    <!-- Alerta de aniversarios proximos -->
+    <div class="birthday-alert" id="birthdayAlert" style="display: none;">
+        <div class="birthday-alert-box">
+            <div class="birthday-alert-title">&#127881; Aniversarios Proximos</div>
+            <div id="birthdayAlertList"></div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <input type="text" class="search-box" id="searchInput" placeholder="Buscar por nome...">
+        <button class="btn btn-primary" onclick="openModal()">+ Novo Contato</button>
+        <button class="btn btn-secondary" onclick="exportToCalendar()" title="Exportar para Google Calendar">&#128197; Google Calendar</button>
+        <button class="btn btn-secondary" onclick="exportData()" title="Exportar JSON">&#128190; Backup</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('importInput').click()" title="Importar JSON">&#128194; Importar</button>
+        <input type="file" id="importInput" accept=".json" onchange="importData(event)">
+    </div>
+
+    <!-- Lista de contatos -->
+    <div class="contacts-container">
+        <div class="contacts-count" id="contactsCount"></div>
+        <div id="contactsList"></div>
+    </div>
+
+    <!-- Modal de cadastro/edicao -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+        <div class="modal">
+            <h2 id="modalTitle">Novo Contato</h2>
+            <input type="hidden" id="editId">
+
+            <div class="form-group">
+                <label for="nome">Nome</label>
+                <input type="text" id="nome" placeholder="Nome completo">
+            </div>
+
+            <div class="form-group">
+                <label for="aniversario">Data de Aniversario</label>
+                <input type="date" id="aniversario">
+            </div>
+
+            <div class="form-section-title">Endereco</div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cep">CEP</label>
+                    <input type="text" id="cep" placeholder="00000-000" maxlength="9" oninput="onCepInput(this)">
+                    <span id="cepStatus" style="font-size:0.7rem;color:#6ab082;margin-top:4px;display:none;"></span>
+                </div>
+                <div class="form-group">
+                    <label for="numero">Numero</label>
+                    <input type="text" id="numero" placeholder="123">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="rua">Rua</label>
+                <input type="text" id="rua" placeholder="Rua / Avenida">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="bairro">Bairro</label>
+                    <input type="text" id="bairro" placeholder="Bairro">
+                </div>
+                <div class="form-group">
+                    <label for="cidade">Cidade</label>
+                    <input type="text" id="cidade" placeholder="Cidade">
+                </div>
+            </div>
+
+            <div class="form-group" style="max-width:calc(50% - 6px);">
+                <label for="estado">Estado</label>
+                <input type="text" id="estado" placeholder="UF" maxlength="2">
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveContact()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>Sistema de Aniversarios & Contatos</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Supabase config
+        const SUPABASE_URL = 'https://hudrmjezuqedclegbkhd.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_-HCUO4TfJbJ6wFRI1xqKAA_sLODjdwR';
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Cache local dos contatos
+        let contactsCache = [];
+
+        // Carregar contatos do Supabase
+        async function loadContacts() {
+            const { data, error } = await sb.from('contatos').select('*').order('nome');
+            if (error) {
+                console.error('Erro ao carregar:', error);
+                alert('Erro ao conectar com o banco de dados. Verifique sua conexao.');
+                return [];
+            }
+            contactsCache = data || [];
+            return contactsCache;
+        }
+
+        function getContacts() {
+            return contactsCache;
+        }
+
+        // Modal
+        function openModal(id) {
+            document.getElementById('modalTitle').textContent = id ? 'Editar Contato' : 'Novo Contato';
+            document.getElementById('editId').value = id || '';
+
+            if (id) {
+                const contact = contactsCache.find(c => c.id === id);
+                if (contact) {
+                    document.getElementById('nome').value = contact.nome;
+                    document.getElementById('aniversario').value = contact.aniversario;
+                    document.getElementById('rua').value = contact.rua || '';
+                    document.getElementById('numero').value = contact.numero || '';
+                    document.getElementById('bairro').value = contact.bairro || '';
+                    document.getElementById('cidade').value = contact.cidade || '';
+                    document.getElementById('estado').value = contact.estado || '';
+                    document.getElementById('cep').value = contact.cep || '';
+                }
+            } else {
+                clearForm();
+            }
+
+            document.getElementById('modalOverlay').classList.add('active');
+            document.getElementById('nome').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            clearForm();
+        }
+
+        function closeModalOutside(e) {
+            if (e.target === e.currentTarget) closeModal();
+        }
+
+        function clearForm() {
+            ['nome', 'aniversario', 'rua', 'numero', 'bairro', 'cidade', 'estado', 'cep', 'editId'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+        }
+
+        async function saveContact() {
+            const nome = document.getElementById('nome').value.trim();
+            const aniversario = document.getElementById('aniversario').value;
+
+            if (!nome) { alert('Por favor, informe o nome.'); return; }
+            if (!aniversario) { alert('Por favor, informe a data de aniversario.'); return; }
+
+            const contact = {
+                nome,
+                aniversario,
+                rua: document.getElementById('rua').value.trim(),
+                numero: document.getElementById('numero').value.trim(),
+                bairro: document.getElementById('bairro').value.trim(),
+                cidade: document.getElementById('cidade').value.trim(),
+                estado: document.getElementById('estado').value.trim().toUpperCase(),
+                cep: document.getElementById('cep').value.trim()
+            };
+
+            const editId = document.getElementById('editId').value;
+
+            if (editId) {
+                const { error } = await sb.from('contatos').update(contact).eq('id', editId);
+                if (error) { alert('Erro ao atualizar contato.'); console.error(error); return; }
+            } else {
+                const { error } = await sb.from('contatos').insert(contact);
+                if (error) { alert('Erro ao salvar contato.'); console.error(error); return; }
+            }
+
+            closeModal();
+            await loadContacts();
+            render();
+        }
+
+        async function deleteContact(id) {
+            if (!confirm('Tem certeza que deseja excluir este contato?')) return;
+            const { error } = await sb.from('contatos').delete().eq('id', id);
+            if (error) { alert('Erro ao excluir contato.'); console.error(error); return; }
+            await loadContacts();
+            render();
+        }
+
+        // Formatacao
+        function formatBirthday(dateStr) {
+            const [, m, d] = dateStr.split('-');
+            const months = ['', 'janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho',
+                'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+            return `${parseInt(d)} de ${months[parseInt(m)]}`;
+        }
+
+        function formatAddress(c) {
+            const parts = [];
+            if (c.rua) {
+                let line = c.rua;
+                if (c.numero) line += ', ' + c.numero;
+                parts.push(line);
+            }
+            if (c.bairro) parts.push(c.bairro);
+            const cityState = [c.cidade, c.estado].filter(Boolean).join(' - ');
+            if (cityState) parts.push(cityState);
+            if (c.cep) parts.push('CEP: ' + c.cep);
+            return parts.join(' | ');
+        }
+
+        function getInitials(name) {
+            return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+        }
+
+        // Aniversarios proximos
+        function getDaysUntilBirthday(dateStr) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const [, m, d] = dateStr.split('-').map(Number);
+            let birthday = new Date(today.getFullYear(), m - 1, d);
+            if (birthday < today) {
+                birthday = new Date(today.getFullYear() + 1, m - 1, d);
+            }
+            return Math.round((birthday - today) / (1000 * 60 * 60 * 24));
+        }
+
+        function renderBirthdayAlerts() {
+            const contacts = getContacts();
+            const upcoming = contacts
+                .map(c => ({ ...c, daysUntil: getDaysUntilBirthday(c.aniversario) }))
+                .filter(c => c.daysUntil <= 7)
+                .sort((a, b) => a.daysUntil - b.daysUntil);
+
+            const alertBox = document.getElementById('birthdayAlert');
+            const alertList = document.getElementById('birthdayAlertList');
+
+            if (upcoming.length === 0) {
+                alertBox.style.display = 'none';
+                return;
+            }
+
+            alertBox.style.display = 'block';
+            alertList.innerHTML = upcoming.map(c => {
+                const badge = c.daysUntil === 0
+                    ? '<span class="today-badge">HOJE!</span>'
+                    : `<span class="days-left">em ${c.daysUntil} dia${c.daysUntil > 1 ? 's' : ''}</span>`;
+                return `<div class="birthday-alert-item">
+                    <span>&#127874;</span>
+                    <span>${c.nome} &mdash; ${formatBirthday(c.aniversario)}</span>
+                    ${badge}
+                </div>`;
+            }).join('');
+        }
+
+        // Renderizar lista
+        function render() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            let contacts = getContacts();
+
+            if (search) {
+                contacts = contacts.filter(c => c.nome.toLowerCase().includes(search));
+            }
+
+            contacts.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+            const list = document.getElementById('contactsList');
+            const count = document.getElementById('contactsCount');
+
+            count.textContent = `${contacts.length} contato${contacts.length !== 1 ? 's' : ''}`;
+
+            if (contacts.length === 0) {
+                list.innerHTML = `<div class="no-contacts">
+                    <div class="no-contacts-icon">&#128100;</div>
+                    <p>${search ? 'Nenhum contato encontrado.' : 'Nenhum contato cadastrado ainda.'}</p>
+                    <p style="font-size: 0.8rem;">${search ? 'Tente outro termo de busca.' : 'Clique em "+ Novo Contato" para comecar.'}</p>
+                </div>`;
+                renderBirthdayAlerts();
+                return;
+            }
+
+            list.innerHTML = contacts.map(c => {
+                const addr = formatAddress(c);
+                const daysUntil = getDaysUntilBirthday(c.aniversario);
+                let birthdayBadge = '';
+                if (daysUntil === 0) birthdayBadge = ' <span class="today-badge">Aniversario hoje!</span>';
+                else if (daysUntil <= 7) birthdayBadge = ` <span class="days-left">em ${daysUntil} dia${daysUntil > 1 ? 's' : ''}</span>`;
+
+                return `<div class="contact-card">
+                    <div class="contact-avatar">${getInitials(c.nome)}</div>
+                    <div class="contact-info">
+                        <div class="contact-name">${c.nome}</div>
+                        <div class="contact-birthday">&#127874; ${formatBirthday(c.aniversario)}${birthdayBadge}</div>
+                        ${addr ? `<div class="contact-address">&#128205; ${addr}</div>` : ''}
+                    </div>
+                    <div class="contact-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="openModal('${c.id}')" title="Editar">&#9998;</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteContact('${c.id}')" title="Excluir">&#10005;</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            renderBirthdayAlerts();
+        }
+
+        // Exportar / Importar JSON
+        function exportData() {
+            const contacts = getContacts();
+            if (contacts.length === 0) { alert('Nenhum contato para exportar.'); return; }
+            const blob = new Blob([JSON.stringify(contacts, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'aniversarios_backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        async function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!Array.isArray(data)) throw new Error();
+                    let added = 0;
+                    for (const c of data) {
+                        if (!c.nome || !c.aniversario) continue;
+                        const row = {
+                            nome: c.nome,
+                            aniversario: c.aniversario,
+                            rua: c.endereco ? c.endereco.rua : (c.rua || ''),
+                            numero: c.endereco ? c.endereco.numero : (c.numero || ''),
+                            bairro: c.endereco ? c.endereco.bairro : (c.bairro || ''),
+                            cidade: c.endereco ? c.endereco.cidade : (c.cidade || ''),
+                            estado: c.endereco ? c.endereco.estado : (c.estado || ''),
+                            cep: c.endereco ? c.endereco.cep : (c.cep || '')
+                        };
+                        const { error } = await sb.from('contatos').insert(row);
+                        if (!error) added++;
+                    }
+                    await loadContacts();
+                    render();
+                    alert(`Importacao concluida! ${added} contato(s) adicionado(s).`);
+                } catch {
+                    alert('Arquivo invalido. Certifique-se de que e um JSON valido.');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // Exportar para Google Calendar (.ics)
+        function exportToCalendar() {
+            const contacts = getContacts();
+            if (contacts.length === 0) { alert('Nenhum contato para exportar.'); return; }
+
+            const lines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Aniversarios//PT-BR',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH',
+                'X-WR-CALNAME:Aniversarios'
+            ];
+
+            contacts.forEach(c => {
+                const [year, month, day] = c.aniversario.split('-');
+                const uid = c.id + '@aniversarios';
+                const dtstart = `${month}${day}`;
+                const now = new Date();
+                const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+
+                lines.push('BEGIN:VEVENT');
+                lines.push(`UID:${uid}`);
+                lines.push(`DTSTAMP:${stamp}`);
+                lines.push(`DTSTART;VALUE=DATE:${now.getFullYear()}${dtstart}`);
+                lines.push(`DTEND;VALUE=DATE:${now.getFullYear()}${dtstart}`);
+                lines.push(`SUMMARY:Aniversario de ${c.nome}`);
+                lines.push(`DESCRIPTION:Aniversario de ${c.nome} (nascido em ${day}/${month}/${year})`);
+                lines.push('RRULE:FREQ=YEARLY');
+                lines.push('BEGIN:VALARM');
+                lines.push('TRIGGER:-P7D');
+                lines.push('ACTION:DISPLAY');
+                lines.push(`DESCRIPTION:Aniversario de ${c.nome} em 7 dias!`);
+                lines.push('END:VALARM');
+                lines.push('BEGIN:VALARM');
+                lines.push('TRIGGER:-P1D');
+                lines.push('ACTION:DISPLAY');
+                lines.push(`DESCRIPTION:Aniversario de ${c.nome} amanha!`);
+                lines.push('END:VALARM');
+                lines.push('BEGIN:VALARM');
+                lines.push('TRIGGER:PT0S');
+                lines.push('ACTION:DISPLAY');
+                lines.push(`DESCRIPTION:Hoje e aniversario de ${c.nome}!`);
+                lines.push('END:VALARM');
+                lines.push('END:VEVENT');
+            });
+
+            lines.push('END:VCALENDAR');
+
+            const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'aniversarios.ics';
+            a.click();
+            URL.revokeObjectURL(url);
+
+            alert('Arquivo .ics baixado!\\n\\nPara importar no Google Calendar:\\n1. Abra calendar.google.com\\n2. Clique na engrenagem (Configuracoes)\\n3. Va em "Importar e exportar"\\n4. Selecione o arquivo aniversarios.ics\\n5. Clique em "Importar"\\n\\nVoce recebera lembretes 7 dias antes, 1 dia antes e no dia do aniversario!');
+        }
+
+        // Busca de CEP via ViaCEP
+        let cepTimer = null;
+        function onCepInput(input) {
+            let v = input.value.replace(/\D/g, '');
+            if (v.length > 5) v = v.slice(0, 5) + '-' + v.slice(5, 8);
+            input.value = v;
+
+            clearTimeout(cepTimer);
+            const status = document.getElementById('cepStatus');
+
+            if (v.replace('-', '').length === 8) {
+                status.style.display = 'block';
+                status.style.color = '#8a9a82';
+                status.textContent = 'Buscando...';
+                cepTimer = setTimeout(() => fetchCep(v.replace('-', '')), 300);
+            } else {
+                status.style.display = 'none';
+            }
+        }
+
+        function fetchCep(cep) {
+            const status = document.getElementById('cepStatus');
+            fetch(`https://viacep.com.br/ws/${cep}/json/`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.erro) {
+                        status.style.color = '#c49090';
+                        status.textContent = 'CEP nao encontrado';
+                        return;
+                    }
+                    document.getElementById('rua').value = data.logradouro || '';
+                    document.getElementById('bairro').value = data.bairro || '';
+                    document.getElementById('cidade').value = data.localidade || '';
+                    document.getElementById('estado').value = data.uf || '';
+                    status.style.color = '#6ab082';
+                    status.textContent = 'Endereco preenchido!';
+                    document.getElementById('numero').focus();
+                    setTimeout(() => { status.style.display = 'none'; }, 2000);
+                })
+                .catch(() => {
+                    status.style.color = '#c49090';
+                    status.textContent = 'Erro ao buscar CEP';
+                });
+        }
+
+        // Busca em tempo real
+        document.getElementById('searchInput').addEventListener('input', render);
+
+        // Atalho ESC para fechar modal
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'Enter' && document.getElementById('modalOverlay').classList.contains('active')) {
+                saveContact();
+            }
+        });
+
+        // Inicializar - carregar dados do Supabase
+        loadContacts().then(() => render());
+    </script>
+</body>
+</html>
